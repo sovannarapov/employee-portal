@@ -1,8 +1,10 @@
 package com.kodex.employee_portal.service;
 
 import com.kodex.employee_portal.config.KeycloakProperties;
-import com.kodex.employee_portal.dto.UpdateUserDto;
-import com.kodex.employee_portal.dto.UserRegistrationDto;
+import com.kodex.employee_portal.dto.DeleteUsersRequest;
+import com.kodex.employee_portal.dto.GetUserResponse;
+import com.kodex.employee_portal.dto.UpdateUserRequest;
+import com.kodex.employee_portal.dto.RegisterUserRequest;
 import com.kodex.employee_portal.exception.KeycloakException;
 import jakarta.ws.rs.core.Response;
 import org.keycloak.admin.client.Keycloak;
@@ -14,9 +16,7 @@ import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.stereotype.Service;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 
 @Service
 public class KeycloakUserService implements KeycloakService {
@@ -30,18 +30,18 @@ public class KeycloakUserService implements KeycloakService {
     }
 
     @Override
-    public Response registerUser(UserRegistrationDto userDto) {
+    public Response registerUser(RegisterUserRequest request) {
         try {
             UsersResource usersResource = keycloak.realm(keycloakProperties.getRealm()).users();
             RolesResource rolesResource = keycloak.realm(keycloakProperties.getRealm()).roles();
 
             // Create user representation
             Map<String, Object> userDtoMap = new HashMap<>();
-            userDtoMap.put("username", userDto.username());
-            userDtoMap.put("email", userDto.email());
-            userDtoMap.put("firstName", userDto.firstName());
-            userDtoMap.put("lastName", userDto.lastName());
-            userDtoMap.put("password", userDto.password());
+            userDtoMap.put("username", request.username());
+            userDtoMap.put("email", request.email());
+            userDtoMap.put("firstName", request.firstName());
+            userDtoMap.put("lastName", request.lastName());
+            userDtoMap.put("password", request.password());
             UserRepresentation user = createUserRepresentation(userDtoMap);
 
             // Create user
@@ -50,7 +50,7 @@ public class KeycloakUserService implements KeycloakService {
             if (response.getStatus() == 201) {
                 String userId = getUserIdFromResponse(response);
                 ensureUserRoleExists(rolesResource);
-                assignRole(userId, "user");
+                assignRole(userId, "employee");
                 return response;
             } else {
                 String errorMessage = response.readEntity(String.class);
@@ -62,30 +62,32 @@ public class KeycloakUserService implements KeycloakService {
     }
 
     @Override
-    public void deleteUser(String userId) {
+    public void deleteUser(DeleteUsersRequest request) {
         try {
-            keycloak.realm(keycloakProperties.getRealm()).users().get(userId).remove();
+            for (String userId : request.ids()) {
+                keycloak.realm(keycloakProperties.getRealm()).users().get(userId).remove();
+            }
         } catch (Exception e) {
             throw new KeycloakException("Error deleting user: " + e.getMessage(), e);
         }
     }
 
     @Override
-    public void updateUser(String userId, UpdateUserDto userDto) {
+    public void updateUser(String userId, UpdateUserRequest request) {
         try {
             UserResource userResource = keycloak.realm(keycloakProperties.getRealm()).users().get(userId);
             UserRepresentation user = userResource.toRepresentation();
-            if (userDto.username() != null) {
-                user.setUsername(userDto.username());
+            if (request.username() != null) {
+                user.setUsername(request.username());
             }
-            if (userDto.email() != null) {
-                user.setEmail(userDto.email());
+            if (request.email() != null) {
+                user.setEmail(request.email());
             }
-            if (userDto.firstName() != null) {
-                user.setFirstName(userDto.firstName());
+            if (request.firstName() != null) {
+                user.setFirstName(request.firstName());
             }
-            if (userDto.lastName() != null) {
-                user.setLastName(userDto.lastName());
+            if (request.lastName() != null) {
+                user.setLastName(request.lastName());
             }
             userResource.update(user);
         } catch (Exception e) {
@@ -103,6 +105,28 @@ public class KeycloakUserService implements KeycloakService {
             usersResource.get(userId).roles().realmLevel().add(Collections.singletonList(role));
         } catch (Exception e) {
             throw new KeycloakException("Error assigning role: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public List<GetUserResponse> getUsers() {
+        try {
+            UsersResource usersResource = keycloak.realm(keycloakProperties.getRealm()).users();
+            List<UserRepresentation> userRepresentations = usersResource.list();
+
+            List<GetUserResponse> users = new ArrayList<>();
+            for (UserRepresentation user : userRepresentations) {
+                users.add(new GetUserResponse(
+                        user.getId(),
+                        user.getUsername(),
+                        user.getEmail(),
+                        user.getFirstName(),
+                        user.getLastName()
+                ));
+            }
+            return users;
+        } catch (Exception e) {
+            throw new KeycloakException("Error retrieving users: " + e.getMessage(), e);
         }
     }
 
