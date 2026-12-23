@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.kodex.employee_portal.dto.UserRegistrationDto;
+import com.kodex.employee_portal.dto.RegisterUserRequest;
 import com.kodex.employee_portal.service.KeycloakService;
 
 import jakarta.validation.Valid;
@@ -23,8 +23,8 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<String> registerUser(@Valid @RequestBody UserRegistrationDto userDto) {
-        try(Response response = userService.registerUser(userDto)) {
+    public ResponseEntity<String> registerUser(@Valid @RequestBody RegisterUserRequest request) {
+        try(Response response = userService.registerUser(request)) {
             if (response.getStatus() == 201) {
                 return ResponseEntity.ok("User registered successfully");
             } else {
