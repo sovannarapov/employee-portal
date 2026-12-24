@@ -21,7 +21,7 @@ public class SecurityConfig {
                         .requestMatchers("/v1/auth/**", "/auth/**", "/actuator/health", "/actuator/info").permitAll()
                         .requestMatchers("/api/v1/auth/register").permitAll()
                         .requestMatchers("/api/v1/admin/**", "/v1/admin/**", "/admin/**").hasRole("HR")
-                        .requestMatchers("/api/v1/user/**", "/v1/user/**", "/user/**").hasAnyRole("EMPLOYEE", "HR")
+                        .requestMatchers("/api/v1/users/**", "/v1/users/**", "/users/**").hasAnyRole("EMPLOYEE", "HR")
                         .requestMatchers("/actuator/metrics").hasRole("HR")
                         .anyRequest().authenticated()
                 )
