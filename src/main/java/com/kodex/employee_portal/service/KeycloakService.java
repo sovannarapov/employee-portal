@@ -1,9 +1,9 @@
 package com.kodex.employee_portal.service;
 
-import com.kodex.employee_portal.dto.DeleteUsersRequest;
-import com.kodex.employee_portal.dto.GetUserResponse;
-import com.kodex.employee_portal.dto.UpdateUserRequest;
-import com.kodex.employee_portal.dto.RegisterUserRequest;
+import com.kodex.employee_portal.user.dto.DeleteUsersRequest;
+import com.kodex.employee_portal.user.dto.GetUserResponse;
+import com.kodex.employee_portal.user.dto.UpdateUserRequest;
+import com.kodex.employee_portal.auth.dto.RegisterUserRequest;
 import jakarta.ws.rs.core.Response;
 
 import java.util.List;

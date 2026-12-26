@@ -1,6 +1,7 @@
-package com.kodex.employee_portal.service;
+package com.kodex.employee_portal.integration.keycloak;
 
 import com.kodex.employee_portal.config.KeycloakProperties;
+import com.kodex.employee_portal.service.KeycloakService;
 import com.kodex.employee_portal.user.dto.DeleteUsersRequest;
 import com.kodex.employee_portal.user.dto.GetUserResponse;
 import com.kodex.employee_portal.user.dto.UpdateUserRequest;

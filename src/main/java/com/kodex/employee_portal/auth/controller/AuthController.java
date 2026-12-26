@@ -1,4 +1,4 @@
-package com.kodex.employee_portal.auth;
+package com.kodex.employee_portal.auth.controller;
 
 import jakarta.ws.rs.core.Response;
 import org.springframework.http.ResponseEntity;

@@ -36,8 +36,10 @@ management:
         include: health,info,metrics
   endpoint:
     health:
-      show-details: always
-      show-components: always
+      probes:
+        enabled: false
+      show-details: never
+      show-components: never
     info:
       enabled: true
     metrics:

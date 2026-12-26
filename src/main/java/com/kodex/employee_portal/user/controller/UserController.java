@@ -1,8 +1,8 @@
-package com.kodex.employee_portal.controller;
+package com.kodex.employee_portal.user.controller;
 
-import com.kodex.employee_portal.dto.DeleteUsersRequest;
-import com.kodex.employee_portal.dto.GetUserResponse;
-import com.kodex.employee_portal.dto.UpdateUserRequest;
+import com.kodex.employee_portal.user.dto.DeleteUsersRequest;
+import com.kodex.employee_portal.user.dto.GetUserResponse;
+import com.kodex.employee_portal.user.dto.UpdateUserRequest;
 import com.kodex.employee_portal.service.KeycloakService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;

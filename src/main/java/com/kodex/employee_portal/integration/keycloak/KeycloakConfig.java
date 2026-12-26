@@ -1,5 +1,6 @@
-package com.kodex.employee_portal.config;
+package com.kodex.employee_portal.integration.keycloak;
 
+import com.kodex.employee_portal.config.KeycloakProperties;
 import org.keycloak.OAuth2Constants;
 import org.keycloak.admin.client.Keycloak;
 import org.keycloak.admin.client.KeycloakBuilder;

@@ -1,4 +1,4 @@
-package com.kodex.employee_portal.dto;
+package com.kodex.employee_portal.user.dto;
 
 public record UpdateUserRequest(
     String username,
