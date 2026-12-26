@@ -46,6 +46,18 @@ services:
       - postgres
     restart: unless-stopped
 
+  mailpit:
+    image: axllent/mailpit
+    container_name: mailpit_container
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+    environment:
+      MP_DATABASE: /data/mailpit.db
+    volumes:
+      - mailpit_data:/data
+
 volumes:
   postgres_data:
   pgadmin_data:
+  mailpit_data:

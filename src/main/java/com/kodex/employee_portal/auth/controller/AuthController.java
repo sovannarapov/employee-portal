@@ -1,4 +1,4 @@
-package com.kodex.employee_portal.controller;
+package com.kodex.employee_portal.auth;
 
 import jakarta.ws.rs.core.Response;
 import org.springframework.http.ResponseEntity;
@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.kodex.employee_portal.dto.RegisterUserRequest;
+import com.kodex.employee_portal.auth.dto.RegisterUserRequest;
 import com.kodex.employee_portal.service.KeycloakService;
 
 import jakarta.validation.Valid;
