@@ -14,7 +14,7 @@ public record RegisterUserRequest(
     String email,
 
     @NotBlank(message = "Password is required")
-    @Size(min = 6, message = "Password must be at least 12 characters")
+    @Size(min = 6, message = "Password must be at least 6 characters")
     String password,
 
     @NotBlank(message = "First name is required")
