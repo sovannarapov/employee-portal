@@ -1,10 +1,11 @@
-package com.kodex.employee_portal.exception;
+package com.kodex.employee_portal.integration.exception;
 
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
 @Getter
 public class KeycloakException extends RuntimeException {
+
     private final HttpStatus status;
 
     public KeycloakException(String message) {
@@ -19,9 +20,12 @@ public class KeycloakException extends RuntimeException {
         this(message, status, null);
     }
 
-    private KeycloakException(String message, HttpStatus status, Throwable cause) {
+    public KeycloakException(
+            String message,
+            HttpStatus status,
+            Throwable cause) {
+
         super(message, cause);
         this.status = status;
     }
-
 }
