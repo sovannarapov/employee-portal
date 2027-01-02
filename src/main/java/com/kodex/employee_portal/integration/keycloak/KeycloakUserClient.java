@@ -1,7 +1,11 @@
 package com.kodex.employee_portal.integration.keycloak;
 
+import com.kodex.employee_portal.user.dto.GetUserResponse;
+import com.kodex.employee_portal.user.dto.UpdateUserRequest;
+import com.kodex.employee_portal.user.dto.UserProfileResponse;
 import jakarta.ws.rs.ProcessingException;
 import org.keycloak.admin.client.CreatedResponseUtil;
+import org.keycloak.admin.client.resource.UserResource;
 import tools.jackson.databind.ObjectMapper;
 import com.kodex.employee_portal.auth.dto.RegisterUserRequest;
 import com.kodex.employee_portal.auth.dto.RegisterUserResponse;
@@ -20,6 +24,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;
+import java.util.List;
 
 @Component
 @RequiredArgsConstructor
@@ -76,6 +81,100 @@ public class KeycloakUserClient {
         }
     }
 
+    public UserProfileResponse getProfile(String userId) {
+        try {
+            UserRepresentation user = keycloak
+                    .realm(keycloakProperties.getRealm())
+                    .users()
+                    .get(userId)
+                    .toRepresentation();
+
+            return toProfileResponse(user);
+        } catch (WebApplicationException e) {
+            if (e.getResponse().getStatus() == 404) {
+                throw new KeycloakException("User not found", HttpStatus.NOT_FOUND, e);
+            }
+
+            throw new KeycloakException("Failed to retrieve user profile", e);
+
+        } catch (ProcessingException e) {
+            throw new KeycloakException("Identity service unavailable", e);
+        }
+    }
+
+    public List<GetUserResponse> getUsers(int first, int max) {
+
+        try {
+            return keycloak.realm(keycloakProperties.getRealm())
+                    .users()
+                    .list(first, max)
+                    .stream()
+                    .map(user -> new GetUserResponse(
+                            user.getId(),
+                            user.getUsername(),
+                            user.getEmail(),
+                            user.getFirstName(),
+                            user.getLastName()
+                    ))
+                    .toList();
+
+        } catch (ProcessingException | WebApplicationException e) {
+            throw new KeycloakException("Failed to retrieve users", e);
+        }
+    }
+
+    public void updateUser(
+            String userId,
+            UpdateUserRequest request) {
+
+        try {
+            UserResource resource = keycloak
+                    .realm(keycloakProperties.getRealm())
+                    .users()
+                    .get(userId);
+
+            UserRepresentation user = resource.toRepresentation();
+
+            if (request.username() != null) {
+                user.setUsername(request.username());
+            }
+
+            if (request.email() != null
+                    && !request.email().equals(user.getEmail())) {
+                user.setEmail(request.email());
+                user.setEmailVerified(false);
+            }
+
+            if (request.firstName() != null) {
+                user.setFirstName(request.firstName());
+            }
+
+            if (request.lastName() != null) {
+                user.setLastName(request.lastName());
+            }
+
+            resource.update(user);
+
+        } catch (WebApplicationException e) {
+            if (e.getResponse().getStatus() == 404) {
+                throw new KeycloakException(
+                        "User not found", HttpStatus.NOT_FOUND, e);
+            }
+
+            if (e.getResponse().getStatus() == 409) {
+                throw new KeycloakException(
+                        "Username or email already exists",
+                        HttpStatus.CONFLICT, e);
+            }
+
+            throw new KeycloakException("Failed to update user", e);
+
+        } catch (ProcessingException e) {
+            throw new KeycloakException(
+                    "Identity service unavailable", e);
+        }
+    }
+
     public void assignRole(String userId, String roleName) {
         try {
             UsersResource usersResource = keycloak.realm(keycloakProperties.getRealm()).users();
@@ -104,5 +203,17 @@ public class KeycloakUserClient {
         user.setCredentials(Collections.singletonList(credential));
 
         return user;
+    }
+
+    private UserProfileResponse toProfileResponse(
+            UserRepresentation user) {
+
+        return new UserProfileResponse(
+                user.getId(),
+                user.getUsername(),
+                user.getEmail(),
+                user.getFirstName(),
+                user.getLastName()
+        );
     }
 }

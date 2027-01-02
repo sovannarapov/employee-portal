@@ -1,63 +1,52 @@
 package com.kodex.employee_portal.user.controller;
 
-import com.kodex.employee_portal.user.dto.DeleteUsersRequest;
-import com.kodex.employee_portal.user.dto.GetUserResponse;
-import com.kodex.employee_portal.user.dto.UpdateUserRequest;
-import com.kodex.employee_portal.service.KeycloakService;
+import com.kodex.employee_portal.common.dto.ApiResponse;
+import com.kodex.employee_portal.user.dto.*;
+import com.kodex.employee_portal.user.service.UserService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-import java.util.Map;
-
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/v1/users")
 @PreAuthorize("hasAnyRole('EMPLOYEE', 'HR')")
 public class UserController {
 
-    private final KeycloakService userService;
+    private final UserService userService;
 
-    public UserController(KeycloakService userService) {
-        this.userService = userService;
-    }
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponse<UserProfileResponse>> getProfile(
+            @AuthenticationPrincipal Jwt jwt) {
 
-    @GetMapping("/profile")
-    public ResponseEntity<Map<String, Object>> getProfile(@AuthenticationPrincipal Jwt jwt) {
-        Map<String, Object> profile = Map.of(
-            "subject", jwt.getSubject(),
-            "email", jwt.getClaimAsString("email"),
-            "name", jwt.getClaimAsString("name"),
-            "preferred_username", jwt.getClaimAsString("preferred_username")
+        UserProfileResponse profile =
+                userService.getProfile(jwt.getSubject());
+
+        return ResponseEntity.ok(
+                ApiResponse.of(HttpStatus.OK.value(), "Profile retrieved successfully", profile)
         );
-        return ResponseEntity.ok(profile);
-    }
-
-    @GetMapping
-    public ResponseEntity<List<GetUserResponse>> getUsers() {
-        List<GetUserResponse> users = userService.getUsers();
-        return ResponseEntity.ok(users);
     }
 
     @PatchMapping("/me")
-    public ResponseEntity<String> updateMe(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody UpdateUserRequest request) {
-        userService.updateUser(jwt.getSubject(), request); // ID comes from the token
-        return ResponseEntity.ok("User profile updated successfully");
-    }
+    public ResponseEntity<ApiResponse<Void>> updateMe(
+            @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody UpdateProfileRequest request) {
+        UpdateUserRequest updateRequest = new UpdateUserRequest(
+                null,
+                null,
+                request.firstName(),
+                request.lastName()
+        );
 
-    @PatchMapping("/{id}")
-    public ResponseEntity<String> updateUser(@PathVariable String id, @Valid @RequestBody UpdateUserRequest request) {
-        userService.updateUser(id, request);
-        return ResponseEntity.ok("User profile updated successfully");
-    }
+        userService.updateUser(jwt.getSubject(), updateRequest);
 
-    @DeleteMapping
-    public ResponseEntity<String> deleteUser(@RequestBody DeleteUsersRequest request) {
-        userService.deleteUser(request);
-        return ResponseEntity.ok("Deleted " + request.ids().size() + " users successfully");
+        return ResponseEntity.ok(
+                ApiResponse.of(HttpStatus.OK.value(), "Profile updated successfully")
+        );
     }
-
 } 
