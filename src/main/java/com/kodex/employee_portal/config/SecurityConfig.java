@@ -1,5 +1,6 @@
 package com.kodex.employee_portal.config;
 
+import com.kodex.employee_portal.security.KeycloakJwtAuthenticationConverter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -19,7 +20,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/v1/auth/**", "/auth/**", "/actuator/health", "/actuator/info").permitAll()
-                        .requestMatchers("/api/v1/auth/register").permitAll()
+//                        .requestMatchers("/api/v1/auth/register").permitAll()
                         .requestMatchers("/api/v1/admin/**", "/v1/admin/**", "/admin/**").hasRole("HR")
                         .requestMatchers("/api/v1/users/**", "/v1/users/**", "/users/**").hasAnyRole("EMPLOYEE", "HR")
                         .requestMatchers("/actuator/metrics").hasRole("HR")

@@ -1,4 +1,4 @@
-package com.kodex.employee_portal.dto;
+package com.kodex.employee_portal.auth.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -14,7 +14,7 @@ public record RegisterUserRequest(
     String email,
 
     @NotBlank(message = "Password is required")
-    @Size(min = 6, message = "Password must be at least 12 characters")
+    @Size(min = 6, message = "Password must be at least 6 characters")
     String password,
 
     @NotBlank(message = "First name is required")
